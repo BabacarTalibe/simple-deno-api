@@ -1,0 +1,31 @@
+= Simple Application
+
+This application is a configurable single HTML page app using the https://deno.land/x/oak@v12.1.0[Oak] web framework.
+
+== Requirements
+
+You need https://deno.land[Deno]. To run the application:
+
+[source,bash]
+--
+deno task start
+--
+
+And connect to it in http://localhost:8080. Configure the application with the following environment variables:
+
+[source,shell]
+--
+BACKGROUND_COLOR="red" TEXT_COLOR="yellow" \
+TEXT_SIZE=20 TITLE="Under Maintenance" \
+TEXT="Please refresh this page in a few minutes" deno task start
+--
+
+== Container
+
+You can use Docker or Podman to build the container image defined in the `Dockerfile`. Run it as follows:
+
+[source,shell]
+--
+podman build -t simpleapi .
+podman run --rm --env-file environment --publish 8080:8080 simpleapi
+--
