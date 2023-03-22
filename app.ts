@@ -38,6 +38,7 @@ router.get(`/`, async (ctx) => {
     "now": (new Date()).toUTCString(),
     "hostname": Deno.hostname()
   }
+  console.log('Sending some data')
   ctx.response.body = await hbs.renderView("index", data)
 })
 
