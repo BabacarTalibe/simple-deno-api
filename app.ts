@@ -36,7 +36,7 @@ function log(name: string, message: string, level: string): void {
     "levelname": level,
     "message": message
   }
-  console.log(obj)
+  console.log(`[${obj.asctime}] ${obj.levelname} ${obj.name}: ${obj.message}`)
 }
 
 router.get(`/`, async (ctx) => {
