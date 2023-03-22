@@ -25,6 +25,10 @@ function validateNumber(input: string): number {
   return i
 }
 
+function randomNumberBetween(min: number, max: number): number {
+  return Math.round(Math.random() * (max - min) + min)
+}
+
 router.get(`/`, async (ctx) => {
   const baseTextSize = validateNumber(getEnvOrDefault("TEXT_SIZE", "12"))
   const data = {
@@ -40,6 +44,24 @@ router.get(`/`, async (ctx) => {
   }
   console.log('Sending some data')
   ctx.response.body = await hbs.renderView("index", data)
+})
+
+router.get(`/unstable`, (ctx) => {
+  const rnd = randomNumberBetween(0, 3)
+  const response = `Response: ${rnd}`
+  console.log(response)
+  ctx.response.body = response
+  switch (rnd) {
+    case 1:
+      ctx.response.status = 200
+      break
+    case 2:
+      ctx.response.status = 404
+      break
+    default:
+      ctx.response.status = 500
+      break
+  }
 })
 
 app.use(router.routes())
