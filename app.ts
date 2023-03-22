@@ -29,6 +29,16 @@ function randomNumberBetween(min: number, max: number): number {
   return Math.round(Math.random() * (max - min) + min)
 }
 
+function log(name: string, message: string, level: string): void {
+  const obj = {
+    "asctime": (new Date()).toISOString(),
+    "name": name,
+    "levelname": level,
+    "message": message
+  }
+  console.log(obj)
+}
+
 router.get(`/`, async (ctx) => {
   const baseTextSize = validateNumber(getEnvOrDefault("TEXT_SIZE", "12"))
   const data = {
@@ -42,24 +52,26 @@ router.get(`/`, async (ctx) => {
     "now": (new Date()).toUTCString(),
     "hostname": Deno.hostname()
   }
-  console.log('Sending some data')
+  log('simpleapi.root', 'Sending some data', 'INFO')
   ctx.response.body = await hbs.renderView("index", data)
 })
 
 router.get(`/unstable`, (ctx) => {
   const rnd = randomNumberBetween(0, 3)
   const response = `Response: ${rnd}`
-  console.log(response)
   ctx.response.body = response
   switch (rnd) {
     case 1:
       ctx.response.status = 200
+      log('simpleapi.unstable', response, 'INFO')
       break
     case 2:
       ctx.response.status = 404
+      log('simpleapi.unstable', response, 'WARNING')
       break
     default:
       ctx.response.status = 500
+      log('simpleapi.unstable', response, 'ERROR')
       break
   }
 })
