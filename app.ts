@@ -26,20 +26,15 @@ function validateNumber(input: string): number {
 }
 
 function randomNumberBetween(min: number, max: number): number {
-  return Math.round(Math.random() * (max - min) + min)
+  return Math.random() * (max - min) + min
 }
 
 function log(name: string, message: string, level: string): void {
-  const obj = {
-    "asctime": (new Date()).toISOString(),
-    "name": name,
-    "levelname": level,
-    "message": message
-  }
-  console.log(`[${obj.asctime}] ${obj.levelname} ${obj.name}: ${obj.message}`)
+  const time = (new Date()).toISOString()
+  console.log(`[${time}] ${name} ${level.toUpperCase()}: ${message}`)
 }
 
-router.get(`/`, async (ctx) => {
+router.get(`/`, async ctx => {
   const baseTextSize = validateNumber(getEnvOrDefault("TEXT_SIZE", "12"))
   const data = {
     "backgroundColor": getEnvOrDefault("BACKGROUND_COLOR", "white"),
@@ -56,23 +51,20 @@ router.get(`/`, async (ctx) => {
   ctx.response.body = await hbs.renderView("index", data)
 })
 
-router.get(`/unstable`, (ctx) => {
+router.get(`/healthz`, ctx => {
   const rnd = randomNumberBetween(0, 3)
   const response = `Response: ${rnd}`
   ctx.response.body = response
-  switch (rnd) {
-    case 1:
-      ctx.response.status = 200
-      log('simpleapi.unstable', response, 'INFO')
-      break
-    case 2:
-      ctx.response.status = 404
-      log('simpleapi.unstable', response, 'WARNING')
-      break
-    default:
-      ctx.response.status = 500
-      log('simpleapi.unstable', response, 'ERROR')
-      break
+  if (rnd < 1) {
+    ctx.response.status = 500
+    log('simpleapi.unstable', response, 'ERROR')
+    setTimeout(() => {
+      Deno.exit(1)
+    }, 200)
+  }
+  else {
+    ctx.response.status = 200
+    log('simpleapi.unstable', response, 'INFO')
   }
 })
 
