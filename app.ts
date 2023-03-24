@@ -1,6 +1,6 @@
 import { Application, Router } from "https://deno.land/x/oak@v12.1.0/mod.ts"
 import { Handlebars } from "https://deno.land/x/handlebars@v0.9.0/mod.ts"
-import { Counter, Registry } from "https://deno.land/x/ts_prometheus/mod.ts";
+import { Counter, Registry } from "https://deno.land/x/ts_prometheus@v0.3.0/mod.ts";
 
 const app = new Application()
 const router = new Router()
