@@ -1,9 +1,15 @@
 import { Application, Router } from "https://deno.land/x/oak@v12.1.0/mod.ts"
 import { Handlebars } from "https://deno.land/x/handlebars@v0.9.0/mod.ts"
+import { Counter, Registry } from "https://deno.land/x/ts_prometheus/mod.ts";
 
 const app = new Application()
 const router = new Router()
 const hbs = new Handlebars()
+const counter = Counter.with({
+  name: "http_requests_total",
+  help: "The total HTTP requests",
+  labels: ["path", "method", "status"],
+});
 
 const DEFAULT_TEXT = `Quam sed autem blanditiis libero sed dolor voluptate optio. Qui quisquam est ratione. Odio et reprehenderit
 dolorem dolorum iusto non qui. Consequatur neque iusto est consectetur tempora quisquam temporibus minus.
@@ -64,9 +70,23 @@ router.get(`/healthz`, ctx => {
   }
   else {
     ctx.response.status = 200
-    log('simpleapi.unstable', response, 'INFO')
+    log('simpleapi.healthz', response, 'INFO')
   }
 })
+
+router.get("/metrics", (ctx) => {
+  ctx.response.headers.set("Content-Type", "");
+  ctx.response.body = Registry.default.metrics();
+})
+
+app.use(async (ctx, next) => {
+  await next();
+  counter.labels({
+    path: ctx.request.url.pathname,
+    method: ctx.request.method,
+    status: String(ctx.response.status || 200),
+  }).inc();
+});
 
 app.use(router.routes())
 console.log(`Now listening on http://0.0.0.0:8080`)
