@@ -52,7 +52,7 @@ router.get(`/`, async ctx => {
 })
 
 router.get(`/healthz`, ctx => {
-  const rnd = randomNumberBetween(0, 3)
+  const rnd = randomNumberBetween(0, 10)
   const response = `Response: ${rnd}`
   ctx.response.body = response
   if (rnd < 1) {
